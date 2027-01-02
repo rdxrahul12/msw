@@ -151,3 +151,21 @@ test('removes the extraneous message listener when the connection closes', async
 
   expect(connection.send).not.toHaveBeenCalled()
 })
+
+test('does not return a promise from the connection close listener', async () => {
+  const manager = new WebSocketClientManager(channel)
+  const connection = new WebSocketClientConnection(
+    socket,
+    new TestWebSocketTransport(),
+  )
+  const addEventListener = vi.spyOn(connection.socket, 'addEventListener')
+
+  await manager.addConnection(connection)
+
+  const closeListener = addEventListener.mock.calls.find(
+    ([type]) => type === 'close',
+  )?.[1]
+
+  expect(closeListener).toBeTypeOf('function')
+  expect((closeListener as EventListener)(new Event('close'))).toBeUndefined()
+})

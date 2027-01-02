@@ -142,9 +142,9 @@ export class WebSocketClientManager<Message = WebSocketData> {
 
     // Once closed, this connection cannot be operated on.
     // This must include the extraneous runtimes as well.
-    const handleClose = async () => {
+    const handleClose = () => {
       abortController.abort()
-      await this.removeClients([client.id])
+      void this.removeClients([client.id])
     }
 
     if (client instanceof WebSocketClientConnection) {
